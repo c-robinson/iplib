@@ -92,7 +92,8 @@ func (bi ByIP) Less(a, b int) bool {
 // ARPAToIP takes a strings containing an ARPA domain and returns the
 // corresponding net.IP
 func ARPAToIP(s string) net.IP {
-	if strings.HasSuffix(s, ".ip6.arpa.") {
+	s = strings.TrimSuffix(s, ".")
+	if strings.HasSuffix(s, ".ip6.arpa") {
 		return ARPAToIP6(s)
 	}
 	return ARPAToIP4(s)
