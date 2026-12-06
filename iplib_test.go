@@ -364,6 +364,25 @@ func TestARPAToIP6(t *testing.T) {
 	}
 }
 
+func TestARPAToIP(t *testing.T) {
+	for i, tt := range IPTests {
+		for _, s := range []string{tt.inarpa, tt.inarpa + "."} {
+			ip := ARPAToIP(s)
+			if CompareIPs(ip, tt.ipaddr) != 0 {
+				t.Errorf("[%d] %s: want %s got %s", i, s, tt.ipaddr, ip)
+			}
+		}
+	}
+	for i, tt := range IP6Tests {
+		for _, s := range []string{tt.inarpa, tt.inarpa + "."} {
+			ip := ARPAToIP(s)
+			if ip == nil || CompareIPs(ip, net.ParseIP(tt.ipaddr)) != 0 {
+				t.Errorf("[%d] %s: want %s got %s", i, s, tt.ipaddr, ip)
+			}
+		}
+	}
+}
+
 var IPDeltaTests = []struct {
 	ipaddr net.IP
 	decr   net.IP
