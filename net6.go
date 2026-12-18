@@ -325,7 +325,8 @@ func (n Net6) contained(ip net.IP) bool {
 		return true
 	}
 
-	if ip[pos] > b {
+	// hostmask bits that are not also netmask bits must be zero
+	if ip[pos]&b&^n.Mask()[pos] != 0 {
 		return false
 	}
 	for i := len(ip) - 1; i > pos; i-- {

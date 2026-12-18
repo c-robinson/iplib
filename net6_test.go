@@ -777,9 +777,34 @@ var controlsTests = []struct {
 	{
 		NewNet6(net.ParseIP("2001:db8:1::"), 56, 64),
 		map[string]bool{
-			"2001:db8:1:1::":    true,
-			"2001:db8:2::":      false,
-			"2001:db8:1:ff:1::": false,
+			"2001:db8:1:1::":      true,
+			"2001:db8:2::":        false,
+			"2001:db8:1:ff:1::":   false,
+			"2001:db8:1:ff::":     true,
+			"2001:db8:1:ff:100::": false,
+		},
+	},
+	{
+		NewNet6(net.ParseIP("2001:db8:1::"), 56, 60),
+		map[string]bool{
+			"2001:db8:1:ff:f00::":  true,
+			"2001:db8:1:ff:1000::": false,
+			"2001:db8:1:ff:f000::": false,
+			"2001:db8:1:ff:f100::": false,
+		},
+	},
+	{
+		NewNet6(net.ParseIP("2001:db8::"), 64, 4),
+		map[string]bool{
+			"2001:db8::f":  true,
+			"2001:db8::10": false,
+		},
+	},
+	{
+		NewNet6(net.ParseIP("2001:db8::c0"), 122, 4),
+		map[string]bool{
+			"2001:db8::c0": true,
+			"2001:db8::d0": false,
 		},
 	},
 }
