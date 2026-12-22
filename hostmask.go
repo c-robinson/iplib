@@ -252,7 +252,7 @@ func PreviousIP6WithinHostmask(ip net.IP, hm HostMask) (net.IP, error) {
 		xip[i]--
 
 		if xip[i] != 255 {
-			if i == bbpos-1 {
+			if i < bbpos {
 				// if we underflowed into the boundary byte we need to adjust
 				// it to it's actual max, not 0xff
 				xip[bbpos] = bbmax

@@ -257,6 +257,50 @@ func TestPreviousIPWithinHostmask(t *testing.T) {
 	}
 }
 
+var previousIPBorrowTests = []struct {
+	ipaddr   string
+	hostmask int
+	prev     string
+}{
+	// no borrow
+	{"2001:db8:0:1:f00::", 60, "2001:db8:0:1:e00::"},
+	// the boundary byte borrows from one byte
+	{"2001:db8:0:1::", 60, "2001:db8::f00:0:0:0"},
+	// from two, three and five bytes
+	{"2001:db8:0:100::", 60, "2001:db8:0:ff:f00::"},
+	{"2001:db8:1::", 60, "2001:db8:0:ffff:f00::"},
+	{"2001:db9::", 60, "2001:db8:ffff:ffff:f00::"},
+	{"2001:db8:1::", 57, "2001:db8:0:ffff:7f00::"},
+	{"2001:db8:1::", 63, "2001:db8:0:ffff:100::"},
+	{"2001:db8::1:0", 4, "2001:db8::ff0f"},
+	// the hostmask ends on a byte
+	{"2001:db8:0:1::", 64, "2001:db8::"},
+	{"2001:db8:0:100::", 64, "2001:db8:0:ff::"},
+	{"2001:db8:1::", 64, "2001:db8:0:ffff::"},
+	{"2001:db8:1::", 56, "2001:db8:0:ffff:ff00::"},
+}
+
+func TestPreviousIPWithinHostmaskBorrow(t *testing.T) {
+	for i, tt := range previousIPBorrowTests {
+		hm := NewHostMask(tt.hostmask)
+		ip := net.ParseIP(tt.ipaddr)
+		prev, err := PreviousIP6WithinHostmask(ip, hm)
+		if err != nil {
+			t.Errorf("[%d] got unexpected error: %s", i, err)
+			continue
+		}
+		if !prev.Equal(net.ParseIP(tt.prev)) {
+			t.Errorf("[%d] expected %s got %s", i, tt.prev, prev)
+		}
+		next, err := NextIP6WithinHostmask(prev, hm)
+		if err != nil {
+			t.Errorf("[%d] got unexpected error: %s", i, err)
+		} else if !next.Equal(ip) {
+			t.Errorf("[%d] expected next to return to %s got %s", i, ip, next)
+		}
+	}
+}
+
 func compareErrors(got, want error) string {
 	if got == nil && want == nil {
 		return ""

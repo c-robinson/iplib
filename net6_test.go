@@ -549,6 +549,24 @@ var decr6Tests = []struct {
 		nil,
 		ErrAddressOutOfRange,
 	},
+	{ // decrement across more than one byte
+		32, 60,
+		net.ParseIP("2001:db8:1::"),
+		net.ParseIP("2001:db8:0:ffff:f00::"),
+		nil,
+	},
+	{ // decrement back to first address
+		32, 60,
+		net.ParseIP("2001:db8:0:0:100::"),
+		net.ParseIP("2001:db8::"),
+		nil,
+	},
+	{ // decrement from first address, hostmask ends inside a byte
+		32, 60,
+		net.ParseIP("2001:db8::"),
+		nil,
+		ErrAddressOutOfRange,
+	},
 }
 
 func TestNet6_PreviousIP(t *testing.T) {
@@ -595,6 +613,27 @@ func TestNet6_PreviousNet(t *testing.T) {
 		prev := ipn.PreviousNet(tt.netmasklen)
 		if v := CompareNets(prev, tt.prev); v != 0 {
 			t.Errorf("[%d] want %v got %v", i, tt.prev, prev)
+		}
+	}
+}
+
+func TestNet6_PreviousNetInsideBoundaryByte(t *testing.T) {
+	for i, tt := range []struct {
+		ipaddr     string
+		hostmask   int
+		netmasklen int
+		prev       string
+	}{
+		{"2001:db8:1::", 60, 64, "2001:db8:0:ffff::/64"},
+		{"2001:db8:1::", 60, 67, "2001:db8:0:ffff:e000::/67"},
+		{"2001:db8:0:1::", 60, 67, "2001:db8:0:0:e000::/67"},
+		{"2001:db8:1::", 57, 70, "2001:db8:0:ffff:fc00::/70"},
+	} {
+		ipn := NewNet6(net.ParseIP(tt.ipaddr), 64, tt.hostmask)
+		prev := ipn.PreviousNet(tt.netmasklen)
+		_, want, _ := net.ParseCIDR(tt.prev)
+		if prev.String() != want.String() {
+			t.Errorf("[%d] want %v got %v", i, want, prev)
 		}
 	}
 }
