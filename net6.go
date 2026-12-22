@@ -249,7 +249,8 @@ func (n Net6) PreviousNet(masklen int) Net6 {
 		masklen, _ = n.Mask().Size()
 	}
 	nn := NewNet6(n.IP(), masklen, hmlen)
-	xip, _ := PreviousIP6WithinHostmask(nn.IP(), n.Hostmask)
+	// the netmask can end inside the boundary byte, so step back without the hostmask
+	xip, _ := PreviousIP6WithinHostmask(nn.IP(), NewHostMask(0))
 	return NewNet6(xip, masklen, hmlen)
 }
 
