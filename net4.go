@@ -252,10 +252,10 @@ func (n Net4) PreviousNet(masklen int) Net4 {
 	return NewNet4(PreviousIP(n.IP()), masklen)
 }
 
-// RandomIP returns a random address from this Net4
+// RandomIP returns a random usable address from this Net4
 func (n Net4) RandomIP() net.IP {
 	z, _ := rand.Int(rand.Reader, big.NewInt(int64(n.Count())))
-	return IncrementIP4By(n.IP(), uint32(z.Uint64()))
+	return IncrementIP4By(n.FirstAddress(), uint32(z.Uint64()))
 }
 
 // String returns the CIDR notation of the enclosed network e.g. 192.168.0.1/24

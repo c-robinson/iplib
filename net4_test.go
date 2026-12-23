@@ -642,6 +642,19 @@ func TestNet4_RandomIP(t *testing.T) {
 	}
 }
 
+func TestNet4_RandomIP_usable(t *testing.T) {
+	n := Net4FromStr("192.168.1.0/30")
+	seen := map[string]bool{}
+	for i := 0; i < 200; i++ {
+		seen[n.RandomIP().String()] = true
+	}
+
+	// every usable address, but not the network or the broadcast address
+	if len(seen) != 2 || !seen["192.168.1.1"] || !seen["192.168.1.2"] {
+		t.Errorf("expected 192.168.1.1 and 192.168.1.2, got %v", seen)
+	}
+}
+
 func TestNet4_Is4in6(t *testing.T) {
 	nf := Net4FromStr("192.168.0.0./16")
 	if nf.Is4in6() != false {
